@@ -32,14 +32,15 @@ class HideRatingRenderTests(unittest.TestCase):
         return build_poster(_art(), 87, "Drama", cfg, release_year="2019")
 
     def test_every_display_mode_renders_differently(self):
-        # Mode 1 loses the accent bar, 2 and 4 the "★ 87", 3 its score segment
-        # (or, in Year, the colour the separator was carrying).  Whichever it
-        # is, no mode may come out drawing the same poster.
-        for mode in (1, 2, 3, 4):
+        # Mode 1 loses the accent bar, 2 and 4 the "★ 87", 3 its score segment.
+        # Whichever it is, no mode may come out drawing the same poster.  (Mode 3
+        # in Year layout shows no score at all in this build: its separator is a
+        # plain one, see test_minimalist_year_separator_never_carries_the_score.)
+        for mode, extra in ((1, {}), (2, {}), (3, {"minimalist_append_mode": 1}), (4, {})):
             with self.subTest(mode=mode):
-                shown  = np.array(self._render(rating_display_mode=mode).convert("RGB"))
-                hidden = np.array(self._render(rating_display_mode=mode,
-                                               hide_rating=True).convert("RGB"))
+                shown  = np.array(self._render(rating_display_mode=mode, **extra).convert("RGB"))
+                hidden = np.array(self._render(rating_display_mode=mode, hide_rating=True,
+                                               **extra).convert("RGB"))
                 self.assertFalse(np.array_equal(shown, hidden))
 
     def test_modes_that_print_a_score_draw_less_ink_without_it(self):
@@ -67,9 +68,9 @@ class HideRatingRenderTests(unittest.TestCase):
                 self.assertLess(hidden.sum(), shown.sum())
                 self.assertTrue(hidden.any(), "the genre / year group should survive")
 
-    def test_minimalist_year_separator_stops_carrying_the_score(self):
-        # Year mode shows the rating only as the separator's colour, so hiding
-        # it has to change that mark's colour rather than the layout.
+    def test_minimalist_year_separator_never_carries_the_score(self):
+        # This build draws Year mode's genre | year separator as a plain field
+        # separator in the text colour, whether or not the rating is hidden.
         def _separator_colours(hide: bool) -> set[tuple[int, int, int]]:
             img = self._render(rating_display_mode=3, minimalist_append_mode=0,
                                hide_rating=hide)
@@ -82,7 +83,7 @@ class HideRatingRenderTests(unittest.TestCase):
             # The label's own ink is neutral; only a score colour has a hue.
             return any(max(px) - min(px) > 40 for px in colours)
 
-        self.assertTrue(_saturated(_separator_colours(False)))
+        self.assertFalse(_saturated(_separator_colours(False)))
         self.assertFalse(_saturated(_separator_colours(True)))
 
     def test_clean_mode_draws_nothing_when_both_fields_are_hidden(self):

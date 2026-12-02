@@ -6172,11 +6172,9 @@ def _build_poster(
                         if isinstance(seg, str) and cfg.minimalist_rating_separator == "bullet_star":
                             seg = f"★ {seg}"
                     elif _mode == 0 and {k, keys[i - 1]} == {"genre", "year"}:
-                        # Year mode carries the score in the separator's colour, so
-                        # that slot has to drop back to a plain field separator when
-                        # the rating is hidden — otherwise the one cue this layout
-                        # shows the score with would survive the switch.
-                        sep = "field" if cfg.hide_rating else "rfield"
+                        # This build: the genre | year separator is always a plain field separator in the text
+                        # colour, never the score-coloured "rfield" (upstream colours it unless the rating is hidden).
+                        sep = "field"
                     else:
                         sep = "field"
                     out.append((seg, sep))
