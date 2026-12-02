@@ -50,7 +50,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/umbraprojects/postersplus
+          images: ghcr.io/mlp2069/postersplus
           # Disable the metadata-action's automatic :latest behaviour — its
           # default (latest=auto) adds :latest to every semver tag push, so
           # parallel v1.0.0 / v1.0.1 / v1.0.2 builds race to claim it and
@@ -73,7 +73,8 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64,linux/arm64
+          # amd64 only: the one server running it is amd64, and arm64 under emulation costs a private repo's minutes.
+          platforms: linux/amd64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
