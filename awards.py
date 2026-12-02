@@ -1826,6 +1826,13 @@ def draw_award_badge(
     _h_pad    = px(base_h * 0.70)
     min_badge_w = px(width * 0.28 * size_ratio_w)
     max_badge_w = px(width * 0.70)
+    # A label wider than the widest badge (a long translation such as "Nos Cinemas 16 Dez", or a large font ratio)
+    # is shrunk until it fits with its padding, instead of being drawn past both ends.  Labels that fit keep their size.
+    while px(text_w_ss / SS) + _h_pad > max_badge_w and font_size_ss > 8 * SS:
+        font_size_ss *= 0.95
+        font = _notch_font(font_size_ss)
+        _tbbox = ImageDraw.Draw(Image.new("L", (1, 1))).textbbox((0, 0), label, font=font)
+        text_w_ss = px(_tbbox[2] - _tbbox[0])
     badge_w   = max(min_badge_w, min(max_badge_w, px(text_w_ss / SS) + _h_pad))
 
     # Corner radius and border scale with the drawn height, not base_h: a radius
